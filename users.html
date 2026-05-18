@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Six D's Pharmacy</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="header">
+        <div class="brand">
+            <h2>Six D's</h2>
+            <p class="subtitle">MEDICAL PHARMACY</p>
+        </div>
+        <div class="header-right">
+            <div class="realtime-clock" id="realtime-clock">
+                <i class="fas fa-clock"></i>
+                <div class="clock-info">
+                    <span class="clock-time" id="clock-time">--:-- --</span>
+                    <span class="clock-date" id="clock-date">--- --, ----</span>
+                </div>
+            </div>
+            <span class="user-badge" id="user-badge">
+                <i class="fas fa-user-shield"></i> <span id="user-role">Admin</span>
+            </span>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-clinic-medical"></i>
+            <span>Menu</span>
+        </div>
+        <a href="dashboard.html">
+            <i class="fas fa-chart-line"></i> Dashboard
+        </a>
+        <a href="inventory.html">
+            <i class="fas fa-pills"></i> Inventory
+        </a>
+        <a href="sales.html">
+            <i class="fas fa-cash-register"></i> Sales
+        </a>
+        <a href="users.html" class="active admin-only">
+            <i class="fas fa-users-cog"></i> Users
+        </a>
+    </div>
+
+    <div class="main">
+        <div class="page-header">
+            <h2><i class="fas fa-users-cog"></i> User Management</h2>
+            <p class="breadcrumb">Home / Users</p>
+        </div>
+
+        <div class="toolbar">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search users...">
+            </div>
+            <button class="add-btn" onclick="openModal('add-user-modal')">
+                <i class="fas fa-user-plus"></i> Add User
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table class="data-table" id="users-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Password</th>
+                        <th>Status</th>
+                        <th>Last Login</th>
+                        <th class="actions-col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="users-tbody">
+                    <!-- Rows loaded from database via /api/users -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="add-user-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-plus"></i> Add New User</h3>
+                <button class="close-btn" onclick="closeModal('add-user-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="new-full-name" placeholder="Enter full name">
+                    </div>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="new-username" placeholder="Enter username">
+                    </div>
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select id="new-role">
+                            <option value="staff">Staff</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="password-input-group">
+                            <input type="password" placeholder="Enter password" id="new-user-password">
+                            <button type="button" class="toggle-password" onclick="toggleNewUserPassword()">
+                                <i class="fas fa-eye" id="new-user-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('add-user-modal')">Cancel</button>
+                <button class="btn-primary" onclick="saveNewUser()">
+                    <i class="fas fa-save"></i> Create User
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="edit-user-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-edit"></i> Edit User</h3>
+                <button class="close-btn" onclick="closeModal('edit-user-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="edit-full-name" placeholder="Enter full name">
+                    </div>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="edit-username" placeholder="Enter username">
+                    </div>
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select id="edit-role">
+                            <option value="staff">Staff</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>New Password <span style="color:var(--text-light);font-weight:400;">(leave blank to keep)</span></label>
+                        <div class="password-input-group">
+                            <input type="password" placeholder="Enter new password" id="edit-password">
+                            <button type="button" class="toggle-password" onclick="toggleEditPassword()">
+                                <i class="fas fa-eye" id="edit-user-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('edit-user-modal')">Cancel</button>
+                <button class="btn-primary" onclick="saveEditUser()">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirm Modal -->
+    <div id="delete-confirm-modal" class="modal">
+        <div class="modal-content modal-content-sm">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle" style="color:var(--danger)"></i> Remove User</h3>
+                <button class="close-btn" onclick="closeModal('delete-confirm-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="delete-confirm-body">
+                    <div class="delete-confirm-icon">
+                        <i class="fas fa-user-times"></i>
+                    </div>
+                    <p>Are you sure you want to remove</p>
+                    <p class="delete-user-info">
+                        <strong id="delete-user-name">—</strong>
+                        <span id="delete-user-username" style="color:var(--text-light);"></span>
+                    </p>
+                    <p class="delete-warn">This action cannot be undone.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('delete-confirm-modal')">Cancel</button>
+                <button class="btn-danger" id="confirm-delete-btn">
+                    <i class="fas fa-trash"></i> Yes, Remove
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

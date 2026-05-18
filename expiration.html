@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expiration Alerts - Six D's Pharmacy</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="header">
+        <div class="brand">
+            <h2>Six D's</h2>
+            <p class="subtitle">MEDICAL PHARMACY</p>
+        </div>
+        <div class="header-right">
+            <span class="user-badge" id="user-badge">
+                <i class="fas fa-user-shield"></i> <span id="user-role">Admin</span>
+            </span>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-clinic-medical"></i>
+            <span>Menu</span>
+        </div>
+        <a href="dashboard.html">
+            <i class="fas fa-chart-line"></i> Dashboard
+        </a>
+        <a href="inventory.html">
+            <i class="fas fa-pills"></i> Inventory
+        </a>
+        <a href="sales.html">
+            <i class="fas fa-cash-register"></i> Sales
+        </a>
+        <a href="users.html" id="users-link" class="admin-only">
+            <i class="fas fa-users-cog"></i> Users
+        </a>
+    </div>
+
+    <div class="main">
+        <div class="page-header">
+            <h2><i class="fas fa-exclamation-triangle"></i> Expiration Alerts</h2>
+            <p class="breadcrumb">Home / Expiration</p>
+        </div>
+
+        <div class="alert-summary">
+            <div class="alert-card danger">
+                <i class="fas fa-skull-crossbones"></i>
+                <div>
+                    <h3>1</h3>
+                    <p>Expired</p>
+                </div>
+            </div>
+            <div class="alert-card warning">
+                <i class="fas fa-clock"></i>
+                <div>
+                    <h3>2</h3>
+                    <p>Near Expiry</p>
+                </div>
+            </div>
+            <div class="alert-card success">
+                <i class="fas fa-check-circle"></i>
+                <div>
+                    <h3>117</h3>
+                    <p>Valid</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Medicine Name</th>
+                        <th>Category</th>
+                        <th>Batch No.</th>
+                        <th>Expiration Date</th>
+                        <th>Days Left</th>
+                        <th>Status</th>
+                        <th class="actions-col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="row-danger">
+                        <td><strong>Amoxicillin</strong></td>
+                        <td>Antibiotic</td>
+                        <td>AMX-2022-001</td>
+                        <td>2022-08-10</td>
+                        <td><span class="days-badge expired">-987 days</span></td>
+                        <td><span class="status-badge expired">Expired</span></td>
+                        <td>
+                            <button class="btn-icon delete" title="Dispose"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                    <tr class="row-warning">
+                        <td><strong>Cough Syrup</strong></td>
+                        <td>Cold & Flu</td>
+                        <td>CS-2023-042</td>
+                        <td>2023-11-22</td>
+                        <td><span class="days-badge warning">-518 days</span></td>
+                        <td><span class="status-badge warning">Near Expiry</span></td>
+                        <td>
+                            <button class="btn-icon warning" title="Mark for Disposal"><i class="fas fa-exclamation-triangle"></i></button>
+                        </td>
+                    </tr>
+                    <tr class="row-warning">
+                        <td><strong>Ibuprofen</strong></td>
+                        <td>Pain Relief</td>
+                        <td>IBU-2025-015</td>
+                        <td>2025-09-20</td>
+                        <td><span class="days-badge warning">150 days</span></td>
+                        <td><span class="status-badge warning">Near Expiry</span></td>
+                        <td>
+                            <button class="btn-icon warning" title="Mark for Disposal"><i class="fas fa-exclamation-triangle"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Paracetamol</strong></td>
+                        <td>Pain Relief</td>
+                        <td>PCM-2025-089</td>
+                        <td>2025-12-01</td>
+                        <td><span class="days-badge active">222 days</span></td>
+                        <td><span class="status-badge active">Valid</span></td>
+                        <td>
+                            <button class="btn-icon info" title="View Details"><i class="fas fa-info-circle"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Vitamin C</strong></td>
+                        <td>Supplements</td>
+                        <td>VC-2026-033</td>
+                        <td>2026-06-15</td>
+                        <td><span class="days-badge active">418 days</span></td>
+                        <td><span class="status-badge active">Valid</span></td>
+                        <td>
+                            <button class="btn-icon info" title="View Details"><i class="fas fa-info-circle"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

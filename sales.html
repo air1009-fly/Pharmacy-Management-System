@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales - Six D's Pharmacy</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="header">
+        <div class="brand">
+            <h2>Six D's</h2>
+            <p class="subtitle">MEDICAL PHARMACY</p>
+        </div>
+        <div class="header-right">
+            <div class="realtime-clock" id="realtime-clock">
+                <i class="fas fa-clock"></i>
+                <div class="clock-info">
+                    <span class="clock-time" id="clock-time">--:-- --</span>
+                    <span class="clock-date" id="clock-date">--- --, ----</span>
+                </div>
+            </div>
+            <span class="user-badge" id="user-badge">
+                <i class="fas fa-user-shield"></i> <span id="user-role">Admin</span>
+            </span>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-clinic-medical"></i>
+            <span>Menu</span>
+        </div>
+        <a href="dashboard.html">
+            <i class="fas fa-chart-line"></i> Dashboard
+        </a>
+        <a href="inventory.html">
+            <i class="fas fa-pills"></i> Inventory
+        </a>
+        <a href="sales.html" class="active">
+            <i class="fas fa-cash-register"></i> Sales
+        </a>
+        <a href="users.html" id="users-link" class="admin-only">
+            <i class="fas fa-users-cog"></i> Users
+        </a>
+    </div>
+
+    <div class="main">
+        <div class="page-header">
+            <h2><i class="fas fa-cash-register"></i> Sales Transaction</h2>
+            <p class="breadcrumb">Home / Sales</p>
+        </div>
+
+        <div class="sales-layout">
+            <div class="sales-form-panel">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-cart-plus"></i> New Sale</h3>
+                    </div>
+                    <div class="panel-body">
+
+                        <!-- Medicine Search -->
+                        <div class="form-group">
+                            <label><i class="fas fa-search"></i> Search Medicine</label>
+                            <div class="sale-search-wrap">
+                                <input type="text" class="input" placeholder="Type medicine name..." id="sale-search" autocomplete="off" oninput="searchMedicine(this.value)">
+                                <div class="sale-suggestions" id="sale-suggestions"></div>
+                            </div>
+                        </div>
+
+                        <!-- Selected Medicine -->
+                        <div class="form-group">
+                            <label><i class="fas fa-pills"></i> Selected Medicine</label>
+                            <input type="text" class="input" id="selected-medicine" placeholder="— select from search —" readonly>
+                        </div>
+
+                        <!-- Form Type + Dosage -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-capsules"></i> Form Type</label>
+                                <div class="sale-form-display" id="sale-form-type">—</div>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-weight-scale"></i> Dosage / Size</label>
+                                <input type="text" class="input" id="sale-dosage" placeholder="—" readonly>
+                            </div>
+                        </div>
+
+                        <!-- Qty + Unit Price -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-hashtag"></i> Quantity</label>
+                                <input type="number" class="input" id="sale-qty" placeholder="0" min="1" oninput="updateSaleTotal()">
+                                <span class="stock-warning" id="stock-warning" style="display:none;"></span>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-tag"></i> Unit Price</label>
+                                <input type="text" class="input" id="sale-unit-price" placeholder="₱0.00" readonly>
+                            </div>
+                        </div>
+
+                        <!-- Total Amount -->
+                        <div class="form-group">
+                            <label><i class="fas fa-calculator"></i> Total Amount</label>
+                            <div class="total-display">
+                                <span class="currency">₱</span>
+                                <span class="amount" id="sale-total">0.00</span>
+                            </div>
+                        </div>
+
+                        <button class="confirm-btn" onclick="openPaymentModal()">
+                            <i class="fas fa-check-circle"></i> Confirm Sale
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sales-history-panel">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-history"></i> Today's Sales</h3>
+                        <span class="panel-badge" id="sales-count-badge">4 transactions</span>
+                    </div>
+                    <div class="panel-body no-padding">
+                        <table class="data-table compact">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Medicine</th>
+                                    <th>Qty</th>
+                                    <th>Total</th>
+                                    <th>Customer Type</th>
+                                    <th>Payment</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sales-history-body">
+                                <tr>
+                                    <td>10:15 AM</td>
+                                    <td>Paracetamol</td>
+                                    <td>2</td>
+                                    <td><strong>₱10.00</strong></td>
+                                    <td><span class="cust-badge regular">Regular</span></td>
+                                    <td><span class="pay-badge cash">Cash</span></td>
+                                </tr>
+                                <tr>
+                                    <td>09:42 AM</td>
+                                    <td>Amoxicillin</td>
+                                    <td>1</td>
+                                    <td><strong>₱15.00</strong></td>
+                                    <td><span class="cust-badge regular">Regular</span></td>
+                                    <td><span class="pay-badge cashless">Cashless</span></td>
+                                </tr>
+                                <tr>
+                                    <td>09:10 AM</td>
+                                    <td>Vitamin C</td>
+                                    <td>3</td>
+                                    <td><strong>₱18.00</strong></td>
+                                    <td><span class="cust-badge regular">Regular</span></td>
+                                    <td><span class="pay-badge cash">Cash</span></td>
+                                </tr>
+                                <tr>
+                                    <td>08:55 AM</td>
+                                    <td>Cough Syrup</td>
+                                    <td>1</td>
+                                    <td><strong>₱8.50</strong></td>
+                                    <td><span class="cust-badge regular">Regular</span></td>
+                                    <td><span class="pay-badge cash">Cash</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="panel-footer">
+                        <div class="total-summary">
+                            <span>Total Sales Today:</span>
+                            <strong id="daily-total">₱51.50</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="modal">
+        <div class="modal-content modal-content-md">
+            <div class="modal-header">
+                <h3><i class="fas fa-receipt"></i> Payment Transaction</h3>
+                <button class="close-btn" onclick="closeModal('payment-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+
+                <!-- Transaction Summary -->
+                <div class="txn-summary">
+                    <div class="txn-row">
+                        <span>Medicine</span>
+                        <strong id="txn-medicine">—</strong>
+                    </div>
+                    <div class="txn-row">
+                        <span>Form</span>
+                        <strong id="txn-form">—</strong>
+                    </div>
+                    <div class="txn-row">
+                        <span>Dosage</span>
+                        <strong id="txn-dosage">—</strong>
+                    </div>
+                    <div class="txn-row">
+                        <span>Quantity</span>
+                        <strong id="txn-qty">—</strong>
+                    </div>
+                    <div class="txn-row">
+                        <span>Unit Price</span>
+                        <strong id="txn-unit">—</strong>
+                    </div>
+                    <div class="txn-row txn-total-row">
+                        <span>Subtotal</span>
+                        <strong id="txn-subtotal">₱0.00</strong>
+                    </div>
+                </div>
+
+                <!-- Discount Section -->
+                <div class="form-group" style="margin-top:20px;">
+                    <label style="font-weight:600; margin-bottom:10px; display:block;"><i class="fas fa-tag"></i> Discount (20%)</label>
+                    <div class="discount-type-toggle">
+                        <button class="discount-type-btn active" id="btn-no-discount" onclick="selectDiscountType('none')">
+                            <i class="fas fa-times-circle"></i> None
+                        </button>
+                        <button class="discount-type-btn" id="btn-pwd" onclick="selectDiscountType('pwd')">
+                            <i class="fas fa-wheelchair"></i> PWD
+                        </button>
+                        <button class="discount-type-btn" id="btn-senior" onclick="selectDiscountType('senior')">
+                            <i class="fas fa-person-cane"></i> Senior
+                        </button>
+                        <button class="discount-type-btn" id="btn-pregnancy" onclick="selectDiscountType('pregnancy')">
+                            <i class="fas fa-heart"></i> Pregnancy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Discount ID Input -->
+                <div id="discount-id-field" style="display:none; margin-top:16px;">
+                    <div class="form-group">
+                        <label id="discount-id-label"><i class="fas fa-id-card"></i> ID Number</label>
+                        <input type="text" class="input" id="discount-id" placeholder="Enter ID number">
+                    </div>
+                </div>
+
+                <!-- Discount Summary -->
+                <div id="discount-summary" style="display:none; margin-top:12px; padding:14px; background:#f0f9ff; border-left:4px solid #3498db; border-radius:6px;">
+                    <div style="font-weight:700; color:#2980b9; margin-bottom:10px; font-size:0.95rem;">
+                        <i class="fas fa-tag"></i> <span id="discount-type-label">None</span> - 20% Discount Applied
+                    </div>
+                    <div style="background:white; padding:10px; border-radius:4px; margin-bottom:8px;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:6px; color:#555; font-size:0.9rem;">
+                            <span>Subtotal:</span>
+                            <strong id="discount-subtotal-display">₱0.00</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; color:#e74c3c; font-size:0.9rem;">
+                            <span>Discount (20%):</span>
+                            <strong>-₱<span id="discount-amount-display">0.00</span></strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Final Total -->
+                <div style="margin-top:16px; padding:12px; background:#e8f5e9; border-radius:4px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:1.1rem; font-weight:600;">Total Amount</span>
+                        <strong id="txn-total" style="font-size:1.3rem; color:#27ae60;">₱0.00</strong>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="form-group" style="margin-top:20px;">
+                    <label style="font-weight:600; margin-bottom:10px; display:block;">Payment Method</label>
+                    <div class="payment-method-toggle">
+                        <button class="pay-method-btn active" id="btn-cash" onclick="selectPaymentMethod('cash')">
+                            <i class="fas fa-money-bill-wave"></i> Cash
+                        </button>
+                        <button class="pay-method-btn" id="btn-cashless" onclick="selectPaymentMethod('cashless')">
+                            <i class="fas fa-credit-card"></i> Cashless
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cash fields (shown only for cash) -->
+                <div id="cash-fields">
+                    <div class="form-group" style="margin-top:16px;">
+                        <label><i class="fas fa-hand-holding-usd"></i> Amount Given (₱)</label>
+                        <input type="number" class="input" id="amount-given" placeholder="0.00" min="0" step="0.01" oninput="calculateChange()">
+                    </div>
+                    <div class="form-group" style="margin-top:12px;">
+                        <label><i class="fas fa-coins"></i> Change</label>
+                        <div class="change-display" id="change-display">
+                            <span class="change-currency">₱</span>
+                            <span class="change-amount" id="change-amount">0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cashless note -->
+                <div id="cashless-note" style="display:none; margin-top:16px;">
+                    <div class="cashless-info">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Cashless payment — no change needed. Confirm to complete the transaction.</span>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('payment-modal')">Cancel</button>
+                <button class="btn-primary" id="complete-sale-btn" onclick="completeSale()">
+                    <i class="fas fa-check-circle"></i> Complete Sale
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

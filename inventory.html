@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory - Six D's Pharmacy</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="header">
+        <div class="brand">
+            <h2>Six D's</h2>
+            <p class="subtitle">MEDICAL PHARMACY</p>
+        </div>
+        <div class="header-right">
+            <div class="realtime-clock" id="realtime-clock">
+                <i class="fas fa-clock"></i>
+                <div class="clock-info">
+                    <span class="clock-time" id="clock-time">--:-- --</span>
+                    <span class="clock-date" id="clock-date">--- --, ----</span>
+                </div>
+            </div>
+            <span class="user-badge" id="user-badge">
+                <i class="fas fa-user-shield"></i> <span id="user-role">Admin</span>
+            </span>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-clinic-medical"></i>
+            <span>Menu</span>
+        </div>
+        <a href="dashboard.html">
+            <i class="fas fa-chart-line"></i> Dashboard
+        </a>
+        <a href="inventory.html" class="active">
+            <i class="fas fa-pills"></i> Inventory
+        </a>
+        <a href="sales.html">
+            <i class="fas fa-cash-register"></i> Sales
+        </a>
+        <a href="users.html" id="users-link" class="admin-only">
+            <i class="fas fa-users-cog"></i> Users
+        </a>
+    </div>
+
+    <div class="main">
+        <div class="page-header">
+            <h2><i class="fas fa-pills"></i> Medicine Inventory</h2>
+            <p class="breadcrumb">Home / Inventory</p>
+        </div>
+
+        <div class="toolbar">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search medicines..." id="search-inventory">
+            </div>
+            <div class="status-filters">
+                <button class="filter-btn active-filter" data-filter="all" onclick="filterByStatus('all', this)">
+                    <i class="fas fa-list"></i> All
+                </button>
+                <button class="filter-btn" data-filter="active" onclick="filterByStatus('active', this)">
+                    <i class="fas fa-check-circle"></i> Active
+                </button>
+                <button class="filter-btn" data-filter="expired" onclick="filterByStatus('expired', this)">
+                    <i class="fas fa-times-circle"></i> Expired
+                </button>
+                <button class="filter-btn" data-filter="near-expiry" onclick="filterByStatus('near-expiry', this)">
+                    <i class="fas fa-exclamation-circle"></i> Near Expiry
+                </button>
+            </div>
+            <div class="status-filters">
+                <button class="filter-btn stock-filter active-stock-filter" data-stock="all" onclick="filterByStock('all', this)">
+                    <i class="fas fa-boxes-stacking"></i> All Stock
+                </button>
+                <button class="filter-btn stock-filter" data-stock="normal" onclick="filterByStock('normal', this)">
+                    <i class="fas fa-circle" style="color:var(--success)"></i> Normal
+                </button>
+                <button class="filter-btn stock-filter" data-stock="low" onclick="filterByStock('low', this)">
+                    <i class="fas fa-circle" style="color:var(--warning)"></i> Low
+                </button>
+                <button class="filter-btn stock-filter" data-stock="out" onclick="filterByStock('out', this)">
+                    <i class="fas fa-circle" style="color:var(--danger)"></i> Out
+                </button>
+            </div>
+            <button class="add-btn admin-only" onclick="openModal('add-medicine-modal')">
+                <i class="fas fa-plus"></i> Add Medicine
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table class="data-table" id="inventory-table">
+                <thead>
+                    <tr>
+                        <th>Medicine Name</th>
+                        <th>Category</th>
+                        <th>Form</th>
+                        <th>Dosage</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Manufactured</th>
+                        <th>Expiration</th>
+                        <th>Status</th>
+                        <th class="actions-col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Rows loaded from database via /api/medicines -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add Stock Modal -->
+    <div id="add-stock-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus-circle"></i> Add New Stock</h3>
+                <button class="close-btn" onclick="closeModal('add-stock-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="stock-medicine-name" id="stock-medicine-name" style="font-weight:600; color:var(--primary); margin-bottom:18px; font-size:1rem;"></p>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Quantity to Add</label>
+                        <input type="number" id="stock-qty" placeholder="Enter quantity" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>New Expiration Date</label>
+                        <input type="date" id="stock-expiry">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Set Availability</label>
+                        <select id="stock-availability">
+                            <option value="available">Available</option>
+                            <option value="unavailable">Unavailable</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('add-stock-modal')">Cancel</button>
+                <button class="btn-primary" onclick="saveNewStock()">
+                    <i class="fas fa-save"></i> Save Stock
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Medicine Modal -->
+    <div id="add-medicine-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus-circle"></i> Add New Medicine</h3>
+                <button class="close-btn" onclick="closeModal('add-medicine-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <!-- Medicine Name -->
+                    <div class="form-group full-width">
+                        <label>Medicine Name</label>
+                        <input type="text" id="med-name" placeholder="e.g. Paracetamol">
+                    </div>
+
+                    <!-- Category -->
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="med-category">
+                            <option value="Pain Relief">Pain Relief</option>
+                            <option value="Antibiotic">Antibiotic</option>
+                            <option value="Cold & Flu">Cold &amp; Flu</option>
+                            <option value="Supplements">Supplements</option>
+                            <option value="Vitamins">Vitamins</option>
+                            <option value="Cardiovascular">Cardiovascular</option>
+                            <option value="Diabetes">Diabetes</option>
+                            <option value="Antacid">Antacid</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Form Type -->
+                    <div class="form-group">
+                        <label>Form Type</label>
+                        <div class="form-type-toggle" id="form-type-toggle">
+                            <button type="button" class="form-type-btn active" data-value="tablet" onclick="selectFormType('tablet', this)">
+                                <i class="fas fa-tablet-alt"></i> Tablet
+                            </button>
+                            <button type="button" class="form-type-btn" data-value="capsule" onclick="selectFormType('capsule', this)">
+                                <i class="fas fa-capsules"></i> Capsule
+                            </button>
+                            <button type="button" class="form-type-btn" data-value="syrup" onclick="selectFormType('syrup', this)">
+                                <i class="fas fa-bottle-droplet"></i> Syrup
+                            </button>
+                            <button type="button" class="form-type-btn" data-value="drops" onclick="selectFormType('drops', this)">
+                                <i class="fas fa-droplet"></i> Drops
+                            </button>
+                            <button type="button" class="form-type-btn" data-value="cream" onclick="selectFormType('cream', this)">
+                                <i class="fas fa-pump-soap"></i> Cream
+                            </button>
+                        </div>
+                        <input type="hidden" id="med-form-type" value="tablet">
+                    </div>
+
+                    <!-- Dosage -->
+                    <div class="form-group">
+                        <label>Dosage / Size</label>
+                        <div class="dosage-input-wrap">
+                            <input type="number" id="med-dosage-value" placeholder="e.g. 500" min="0" step="any">
+                            <select id="med-dosage-unit">
+                                <option value="mg">mg</option>
+                                <option value="g">g</option>
+                                <option value="mcg">mcg</option>
+                                <option value="ml">ml</option>
+                                <option value="L">L</option>
+                                <option value="IU">IU</option>
+                                <option value="tablets">tablets</option>
+                                <option value="capsules">capsules</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Quantity -->
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="med-quantity" placeholder="Enter quantity" min="0">
+                    </div>
+
+                    <!-- Price -->
+                    <div class="form-group">
+                        <label>Price (₱)</label>
+                        <input type="number" id="med-price" step="0.01" placeholder="0.00" min="0">
+                    </div>
+
+                    <!-- Manufactured Date -->
+                    <div class="form-group full-width">
+                        <label><i class="fas fa-calendar-check"></i> Manufactured Date</label>
+                        <input type="date" id="med-manufactured">
+                        <small id="add-shelf-life-info" style="color: var(--text-light); margin-top: 4px; display: block;"></small>
+                    </div>
+
+                    <!-- Expiration -->
+                    <div class="form-group full-width">
+                        <label><i class="fas fa-calendar-times"></i> Expiration Date</label>
+                        <input type="date" id="med-expiration">
+                        <small id="add-days-remaining-info" style="color: var(--text-light); margin-top: 4px; display: block;"></small>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('add-medicine-modal')">Cancel</button>
+                <button class="btn-primary" onclick="saveNewMedicine()">
+                    <i class="fas fa-save"></i> Save Medicine
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Medicine Modal -->
+    <div id="edit-medicine-modal" class="modal">
+        <div class="modal-content modal-content-lg">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Edit Medicine Details</h3>
+                <button class="close-btn" onclick="closeModal('edit-medicine-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <!-- Name -->
+                    <div class="form-group">
+                        <label>Medicine Name</label>
+                        <input type="text" id="edit-med-name" placeholder="e.g. Paracetamol">
+                    </div>
+
+                    <!-- Category -->
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="edit-med-category">
+                            <option>Pain Relief</option>
+                            <option>Antibiotic</option>
+                            <option>Cold & Flu</option>
+                            <option>Supplements</option>
+                            <option>Allergy</option>
+                            <option>Digestive</option>
+                            <option>Vitamins</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Form Type -->
+                    <div class="form-group full-width">
+                        <label>Form Type</label>
+                        <div class="form-type-btn-group">
+                            <button type="button" class="form-type-btn" data-value="tablet" onclick="selectFormTypeEdit('tablet', this)">
+                                <i class="fas fa-tablet-alt"></i> Tablet
+                            </button>
+                            <button type="button" class="form-type-btn" data-value="capsule" onclick="selectFormTypeEdit('capsule', this)">
+                                <i class="fas fa-capsules"></i> Capsule
+                            </button>
+                            <button type="button" class="form-type-btn" data-value="syrup" onclick="selectFormTypeEdit('syrup', this)">
+                                <i class="fas fa-bottle-droplet"></i> Syrup
+                            </button>
+                            <button type="button" class="form-type-btn" data-value="drops" onclick="selectFormTypeEdit('drops', this)">
+                                <i class="fas fa-droplet"></i> Drops
+                            </button>
+                            <button type="button" class="form-type-btn" data-value="cream" onclick="selectFormTypeEdit('cream', this)">
+                                <i class="fas fa-pump-soap"></i> Cream
+                            </button>
+                        </div>
+                        <input type="hidden" id="edit-med-form-type" value="tablet">
+                    </div>
+
+                    <!-- Dosage -->
+                    <div class="form-group">
+                        <label>Dosage / Size</label>
+                        <div class="dosage-input-wrap">
+                            <input type="number" id="edit-med-dosage-value" placeholder="e.g. 500" min="0" step="any">
+                            <select id="edit-med-dosage-unit">
+                                <option value="mg">mg</option>
+                                <option value="g">g</option>
+                                <option value="mcg">mcg</option>
+                                <option value="ml">ml</option>
+                                <option value="L">L</option>
+                                <option value="IU">IU</option>
+                                <option value="tablets">tablets</option>
+                                <option value="capsules">capsules</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Quantity -->
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="edit-med-quantity" placeholder="Enter quantity" min="0">
+                    </div>
+
+                    <!-- Price -->
+                    <div class="form-group">
+                        <label>Price (₱)</label>
+                        <input type="number" id="edit-med-price" step="0.01" placeholder="0.00" min="0">
+                    </div>
+
+                    <!-- Manufactured Date -->
+                    <div class="form-group full-width">
+                        <label><i class="fas fa-calendar-check"></i> Manufactured Date</label>
+                        <input type="date" id="edit-med-manufactured">
+                        <small id="shelf-life-info" style="color: var(--text-light); margin-top: 4px; display: block;"></small>
+                    </div>
+
+                    <!-- Expiration -->
+                    <div class="form-group full-width">
+                        <label><i class="fas fa-calendar-times"></i> Expiration Date</label>
+                        <input type="date" id="edit-med-expiration">
+                        <small id="days-remaining-info" style="color: var(--text-light); margin-top: 4px; display: block;"></small>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('edit-medicine-modal')">Cancel</button>
+                <button class="btn-primary" onclick="saveEditMedicine()">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
